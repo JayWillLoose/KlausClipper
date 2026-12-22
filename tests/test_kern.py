@@ -4,6 +4,7 @@ Ausführen:  python -m unittest discover -s tests -v
 """
 
 import datetime as dt
+import re
 import tempfile
 import time
 import unittest
@@ -13,6 +14,7 @@ from klaushackt.bericht import schreibe_berichte
 from klaushackt.fund import Fund
 from klaushackt.netz import Drossel, SichererClient
 from klaushackt.planer import parse_dauer
+from klaushackt.pruefer.code_muster import EINGEBAUT
 from klaushackt.pruefer.geheimnisse import maskiere
 from klaushackt.pruefer.ki import verallgemeinere
 from klaushackt.scope import MAX_ANFRAGEN_PRO_SEKUNDE, ScopeFehler, lade_scope
@@ -124,6 +126,40 @@ class LernTests(unittest.TestCase):
         self.assertEqual(w.speichere_fund("s", lauf, f), "bekannt")
         w.markiere(f.fingerabdruck, "fehlalarm")
         self.assertTrue(w.ist_fehlalarm("s", f))
+
+
+class SqlVariableTests(unittest.TestCase):
+    """SQL erst in eine Variable gebaut, dann ausgeführt."""
+
+    def treffer(self, regel: str, code: str) -> bool:
+        r = next(r for r in EINGEBAUT if r["id"] == regel)
+        return bool(re.search(r["muster"], code, re.IGNORECASE | re.DOTALL))
+
+    def test_python_unsicher(self):
+        for code in (
+            "sql = f\"SELECT * FROM u WHERE n = '{name}'\"\ndb.execute(sql)",
+            'sql = f"""\n  SELECT *\n  FROM u WHERE id = {i}\n"""\nlog(1)\ncur.execute(sql)',
+            "q = \"SELECT * FROM u WHERE n = '\" + name\ncur.execute(q)",
+            'q = "DELETE FROM u WHERE id = %s" % i\ncur.execute(q)',
+            'q = "SELECT * FROM u WHERE id = {}".format(i)\ncur.execute(q)',
+        ):
+            self.assertTrue(self.treffer("py-sql-variable", code), code)
+
+    def test_python_sicher(self):
+        for code in (
+            'sql = "SELECT * FROM u WHERE id = ?"\ndb.execute(sql, (i,))',
+            'sql = f"SELECT 1"\ndb.execute(sql)',
+            'text = f"Update für {name}"\nprint(text)\ndb.execute(sql)',
+            'def a():\n    sql = f"SELECT {x}"\n\ndef b(sql):\n    db.execute(sql)',
+        ):
+            self.assertFalse(self.treffer("py-sql-variable", code), code)
+
+    def test_javascript(self):
+        for code in ("const q = `SELECT * FROM u WHERE id = ${id}`;\ndb.query(q)",
+                     "let q = 'SELECT * FROM u WHERE id = ' + id;\ndb.query(q)"):
+            self.assertTrue(self.treffer("js-sql-variable", code), code)
+        self.assertFalse(self.treffer("js-sql-variable",
+                                      "const q = 'SELECT * FROM u WHERE id = $1';\ndb.query(q, [id])"))
 
 
 class BerichtTests(unittest.TestCase):

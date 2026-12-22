@@ -20,6 +20,21 @@ PHP = {".php"}
 WEB = JS | HTML
 ALLE = None  # alle Endungen
 
+# SQL erst in eine Variable gebaut, später ausgeführt:  sql = f"... {x}"  →  execute(sql)
+# Die Suche endet an der nächsten Funktion/Klasse, damit gleichnamige Variablen nicht verwechselt werden.
+_SQL_WORT = r"\s*(?:select|insert\s+into|update|delete\s+from|replace\s+into|with)\b"
+_PY_SQL_VARIABLE = (
+    r"\b(\w+)\s*\+?=\s*\(?\s*(?:"
+    r"r?fr?(?P<q>\"\"\"|'''|\"|')" + _SQL_WORT + r"(?:(?!(?P=q)).){0,1500}?(?<!\{)\{(?!\{)(?:(?!(?P=q)).){0,1500}(?P=q)"
+    r"|(?P<p>\"\"\"|'''|\"|')" + _SQL_WORT + r"(?:(?!(?P=p)).){0,1500}(?P=p)\s*(?:%|\.format\s*\(|\+)"
+    r")(?:(?!\n\s*(?:async\s+def|def|class)\b).){0,1500}?\b(?:execute|executemany|raw)\s*\(\s*\1\s*[,)]"
+)
+_JS_SQL_VARIABLE = (
+    r"\b(\w+)\s*\+?=\s*(?:`" + _SQL_WORT + r"[^`]{0,1500}\$\{[^`]{0,1500}`"
+    r"|(?P<q>[\"'])" + _SQL_WORT + r"(?:(?!(?P=q)).){0,1500}(?P=q)\s*\+)"
+    r"(?:(?!\n\s*(?:async\s+)?function\b).){0,1500}?\.(?:query|execute|raw)\s*\(\s*\1\s*[,)]"
+)
+
 EINGEBAUT: list[dict] = [
     # ---------- Injection ----------
     dict(id="py-sql-format", endungen=PY, schwere="hoch", cwe="CWE-89",
@@ -32,6 +47,18 @@ EINGEBAUT: list[dict] = [
          muster=r"""\.(query|execute|raw)\s*\(\s*`[^`]*\$\{""",
          titel="SQL-Abfrage mit Template-String",
          beschreibung="Werte werden direkt per ${...} in SQL eingesetzt – SQL-Injection-Gefahr.",
+         behebung="Parametrisierte Abfragen nutzen (z. B. query('... WHERE id = $1', [id]))."),
+    dict(id="py-sql-variable", endungen=PY, schwere="hoch", cwe="CWE-89",
+         muster=_PY_SQL_VARIABLE, mehrzeilig=True,
+         titel="SQL-Abfrage in Variable zusammengebaut und ausgeführt",
+         beschreibung="Die Abfrage wird erst mit Daten zusammengesetzt und später ausgeführt. "
+                      "Enthalten die Daten Nutzereingaben, ist SQL-Injection möglich. "
+                      "Werden nur feste Werte oder ?-Platzhalter eingesetzt, ist das ein Fehlalarm.",
+         behebung="Befehl und Daten trennen: execute('... WHERE id = ?', (wert,))."),
+    dict(id="js-sql-variable", endungen=JS, schwere="hoch", cwe="CWE-89",
+         muster=_JS_SQL_VARIABLE, mehrzeilig=True,
+         titel="SQL-Abfrage in Variable zusammengebaut und ausgeführt",
+         beschreibung="Die Abfrage wird erst mit Daten zusammengesetzt und später ausgeführt – SQL-Injection-Gefahr.",
          behebung="Parametrisierte Abfragen nutzen (z. B. query('... WHERE id = $1', [id]))."),
     dict(id="php-sql-concat", endungen=PHP, schwere="hoch", cwe="CWE-89",
          muster=r"""(mysqli_query|->query|mysql_query)\s*\([^)]*\$_(GET|POST|REQUEST|COOKIE)""",
