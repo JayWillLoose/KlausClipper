@@ -38,6 +38,11 @@ Technik-Statistik steuert die Reihenfolge; Abdeckung verhindert doppelte KI-Revi
 Hauptmodell plant und nimmt ab. Suchen → `sucher` (Haiku), Abschlussprüfung → `gegenpruefer` (Haiku).
 Ging etwas schief: sofort eine Regel hier oder im passenden Dokument ergänzen, vorhandene schärfen statt doppeln.
 
+## Rechts-Loop
+
+Skill `rechts-loop` (`.claude/skills/rechts-loop/`): vor Veröffentlichung, Verkauf, Werbung oder Kundenübergabe nutzen und
+bei jeder Rechtsfrage. Immer aktuell nachschlagen, Ampel vergeben, einfach erklären, Neues in die Wissensdatei schreiben.
+
 ## Lastprobe (lastprobe.py) – NEU
 
 Adaptiver AIMD-Loop: beobachten → bewerten → anpassen (additiv +2 / bei Ärger ×0.5) → merken (wissen.db
@@ -67,6 +72,5 @@ robustes Ziel → kein Bruch bis 37/s; schwaches Ziel → Knie bei 18/s (Latenz 
 
 - `docs/RECHERCHE.md` – Tool-Recherche mit Quellen
 - `docs/REELS_2026-12-22.md` – Regeln aus 15 Reels für Webseiten-, Game-Design-, Arbeits- und Sicherheits-Loop.
-  Vor Arbeit an `website/` Abschnitt 1 durchgehen.
 - `docs/ARCHITEKTUR.md` – ursprünglicher Plan
 - `docs/GESPRAECH.md` – Zusammenfassung der Gespräche
