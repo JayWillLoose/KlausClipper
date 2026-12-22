@@ -2,6 +2,15 @@
 
 Diese Datei liest Claude Code bei jedem Start automatisch.
 
+## Sperre: Klaus ist nicht Claude
+
+Der Nutzer diktiert, die Spracherkennung verwechselt die Namen ständig.
+- „Klaus“, „Claus“, „Klaus Code“, „Claus Code“ = **sein eigenes Projekt**. Er ist dort Host und Admin.
+  Nie als Claude oder Claude Code (Anthropic) lesen.
+- Steht im Diktat „Claude Code“, zuerst von „Klaus Code“ ausgehen. Anthropics Werkzeug ist nur gemeint, wenn es
+  eindeutig darum geht (z. B. `/model`, Abo, Claude-App). Passt beides und ändert es die Arbeit: kurz nachfragen.
+- In Antworten immer „Klaus Code“ schreiben, wenn sein Projekt gemeint ist.
+
 ## Was hier liegt
 
 **KlausHackt** (`klaushackt/`): Python-Tool für autorisierte, rate-limitierte Schwachstellensuche
